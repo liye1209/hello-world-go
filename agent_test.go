@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
+	"os"
 	"strings"
 	"testing"
 )
@@ -67,5 +69,42 @@ func TestRunPrintsJSON(t *testing.T) {
 	}
 	if !strings.Contains(stdout.String(), `"priority": "P4"`) {
 		t.Fatalf("expected JSON priority P4, got %s", stdout.String())
+	}
+}
+
+func TestSampleIncidentDataset(t *testing.T) {
+	data, err := os.ReadFile("testdata/sample_incidents.json")
+	if err != nil {
+		t.Fatalf("failed to read sample dataset: %v", err)
+	}
+
+	var samples []struct {
+		Name               string   `json:"name"`
+		Incident           Incident `json:"incident"`
+		ExpectedPriority   string   `json:"expected_priority"`
+		ExpectedEscalate   bool     `json:"expected_escalate"`
+		ExpectedConfidence string   `json:"expected_confidence"`
+	}
+	if err := json.Unmarshal(data, &samples); err != nil {
+		t.Fatalf("failed to parse sample dataset: %v", err)
+	}
+	if len(samples) == 0 {
+		t.Fatal("sample dataset is empty")
+	}
+
+	for _, sample := range samples {
+		t.Run(sample.Name, func(t *testing.T) {
+			result := AnalyzeIncident(sample.Incident)
+
+			if result.Priority != sample.ExpectedPriority {
+				t.Fatalf("expected priority %s, got %s", sample.ExpectedPriority, result.Priority)
+			}
+			if result.Escalate != sample.ExpectedEscalate {
+				t.Fatalf("expected escalate %t, got %t", sample.ExpectedEscalate, result.Escalate)
+			}
+			if result.Confidence != sample.ExpectedConfidence {
+				t.Fatalf("expected confidence %s, got %s", sample.ExpectedConfidence, result.Confidence)
+			}
+		})
 	}
 }

@@ -1,0 +1,58 @@
+[
+  {
+    "name": "critical checkout outage",
+    "incident": {
+      "service": "checkout",
+      "owner": "payments",
+      "severity_hint": "critical",
+      "summary": "checkout unavailable for EU users",
+      "runbook": "https://example.com/runbooks/checkout",
+      "signals": [
+        "5xx above 20%",
+        "rollback candidate identified"
+      ]
+    },
+    "expected_priority": "P1",
+    "expected_escalate": true,
+    "expected_confidence": "high"
+  },
+  {
+    "name": "api latency inferred from signals",
+    "incident": {
+      "service": "api",
+      "owner": "platform",
+      "summary": "latency and 5xx errors above baseline",
+      "signals": [
+        "p95 latency above SLO",
+        "timeout rate rising"
+      ]
+    },
+    "expected_priority": "P2",
+    "expected_escalate": true,
+    "expected_confidence": "medium"
+  },
+  {
+    "name": "worker warning queue",
+    "incident": {
+      "service": "worker",
+      "owner": "infra",
+      "summary": "warning: retry queue elevated",
+      "signals": [
+        "retry backlog growing"
+      ]
+    },
+    "expected_priority": "P3",
+    "expected_escalate": false,
+    "expected_confidence": "medium"
+  },
+  {
+    "name": "low impact docs report",
+    "incident": {
+      "service": "docs",
+      "summary": "minor typo report"
+    },
+    "expected_priority": "P4",
+    "expected_escalate": false,
+    "expected_confidence": "low"
+  }
+]
